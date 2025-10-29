@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Priority Classifier - Hugging Face Model Tester</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+    body {
+      background: #eef2f7;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .container {
+      background: #fff;
+      width: 420px;
+      padding: 25px;
+      border-radius: 18px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+      text-align: center;
+    }
+    h2 {
+      margin-bottom: 18px;
+      color: #333;
+    }
+    textarea {
+      width: 100%;
+      height: 120px;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+      resize: none;
+      outline: none;
+      font-size: 15px;
+    }
+    button {
+      margin-top: 18px;
+      padding: 10px 20px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    button:hover {
+      background-color: #0056b3;
+    }
+    .output {
+      margin-top: 20px;
+      text-align: left;
+      background: #f9fafc;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 15px;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h2>🚀 Priority Classification (DistilBERT)</h2>
+    <textarea id="inputText" placeholder="Enter your message or issue description..."></textarea>
+    <button id="predictBtn">Classify Priority</button>
+    <div class="output" id="output">Output will appear here...</div>
+  </div>
+
+  <script>
+    const API_URL = "https://api-inference.huggingface.co/models/mrigaanksh/priority-classification-distilbert";
+    const API_TOKEN = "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";  // 🔒 Replace with your real token
+
+    document.getElementById("predictBtn").addEventListener("click", async () => {
+      const input = document.getElementById("inputText").value.trim();
+      const outputDiv = document.getElementById("output");
+
+      if (!input) {
+        outputDiv.textContent = "Please enter some text.";
+        return;
+      }
+
+      outputDiv.textContent = "Loading prediction... ⏳";
+
+      try {
+        const response = await fetch(API_URL, {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${API_TOKEN}`,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ inputs: input })
+        });
+
+        const result = await response.json();
+
+        if (result.error) {
+          outputDiv.textContent = "⚠️ Error: " + result.error;
+        } else {
+          outputDiv.textContent = JSON.stringify(result, null, 2);
+        }
+      } catch (error) {
+        outputDiv.textContent = "❌ Error: " + error.message;
+      }
+    });
+  </script>
+
+</body>
+</html>
